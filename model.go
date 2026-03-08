@@ -75,14 +75,52 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 			case "enter":
 				m.currNote = m.notes[m.listIdx]
-				
+				m.textArea.SetValue(m.currNote.Body)
+				m.textArea.Focus()
+				m.textArea.CursorEnd()
 				m.state = bodyView
 			}
+		case titleView:
+			switch key {
+			case "enter":
+				title := m.textInput.Value()
+				if title != "" {
+					m.currNote.Title = title
+
+					m.textArea.SetValue("")
+					m.textArea.Focus()
+					m.textArea.CursorEnd()
+					m.state = bodyView
+
+				}
+			case "esc":
+				m.state = listView
+
+			}
+		case bodyView:
+			switch key {
+			case "ctrl+s":
+				body := m.textArea.Value()
+				m.currNote.Body = body
+
+				var err error
+				if err = m.store.SaveNote(m.currNote); err != nil {
+					//can handle error better here
+					return m, tea.Quit
+				}
+
+				m.notes, err = m.store.GetNotes()
+				if err != nil {
+					return m, tea.Quit
+				}
+
+				m.currNote = Note{}
+				m.state = listView
+			case "esc":
+				m.state = listView
+			}
+
 		}
 	}
 	return m, tea.Batch(cmds...)
-}
-
-func (m model) view() string {
-	return "Hello, World!"
 }

@@ -3,6 +3,8 @@ package main
 import (
 	"database/sql"
 	"time"
+
+	_ "modernc.org/sqlite"
 )
 
 type Note struct {
@@ -17,7 +19,7 @@ type Store struct {
 
 func (s *Store) Init() error {
 	var err error
-	s.conn, err = sql.Open("sqlite3", "./notes.db")
+	s.conn, err = sql.Open("sqlite", "./notes.db")
 	if err != nil {
 		return err
 	}
